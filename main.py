@@ -92,9 +92,11 @@ def main() -> None:
     data = asset_path.read_bytes()
     fmt, width, height = validate_image(data)
 
+    os.umask(0o022)
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    output_dir.mkdir(parents=True, exist_ok=True)
-    os.chmod(output_dir, 0o755)
+    if not output_dir.exists():
+        output_dir.mkdir(parents=True, exist_ok=True)
+        os.chmod(output_dir, 0o755)
 
     tmp_path = output_dir / ".entry.png.tmp"
     out_path = output_dir / "entry.png"
